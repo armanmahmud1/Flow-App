@@ -31,6 +31,10 @@
     <script type="text/babel">
         // Wait for the window to load before running the React code to ensure ReactDOM is available
         window.onload = function() {
+            // API configuration - works locally and on Vercel
+            const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+                ? 'http://localhost:3001'
+                : '';
             const { useState, useEffect, useRef } = React;
 
             // Mock data for AI nudges and breaks
@@ -495,12 +499,16 @@
 
 
                 const getAISuggestions = async () => {
+                    if (tasks.length === 0) {
+                        setSuggestions(["Add some tasks to get personalized suggestions!"]);
+                        return;
+                    }
+
                     setIsSuggestionsLoading(true);
                     setShowSuggestionsModal(true);
                     setSuggestions([]);
                     
-                    const apiKey = "";
-				    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                    const localBridge = `${API_BASE}/api/generate`;
 
                     let systemPrompt = "You are a personalized productivity and wellness coach. Provide a short, simple, actionable list of suggestions.";
                     let userQuery = "";
@@ -533,55 +541,94 @@
                     };
                     
                     try {
-                        const response = await fetch(apiUrl, {
+                        const response = await fetch(localBridge, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
+
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            const errorMessage = errorData?.error || "Failed to get suggestions.";
+                            throw new Error(errorMessage);
+                        }
+
                         const result = await response.json();
                         const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        
                         if (generatedText) {
-                            const steps = generatedText.split('\n').filter(line => line.trim().length > 0);
-                            setSuggestions(steps);
+                            const steps = generatedText.split('\n')
+                                .filter(line => line.trim().length > 0)
+                                .map(step => step.replace(/^\d+\.\s*/, '').trim());
+                            setSuggestions(steps.length > 0 ? steps : ["No suggestions were generated. Please try again."]);
+                        } else {
+                            setSuggestions(["No response received from AI service. Please try again."]);
                         }
                     } catch (error) {
                         console.error("Error generating suggestions:", error);
-                        setSuggestions(["An error occurred. Please try again."]);
+                        const userMessage = error.message.includes("AI service")
+                            ? error.message
+                            : "Could not generate suggestions. Please check your connection and try again.";
+                        setSuggestions([userMessage]);
                     } finally {
                         setIsSuggestionsLoading(false);
                     }
                 };
 
-                const generateTaskSteps = async (taskText) => {
-                    setAiLoading(true);
-                    setShowAIModal(true);
-                    setAiSteps([]);
-                    const apiKey = "";
-				    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
-                    
-                    const systemPrompt = "You are a productivity expert. Your goal is to break down large, daunting tasks into small, manageable, and actionable steps. Provide a clear, numbered list of steps. Do not include a conversational intro. Only return the list.";
-                    const userQuery = `Break down the following task into a numbered list of actionable, sequential steps: ${taskText}`;
-                    
-                    const payload = { contents: [{ parts: [{ text: userQuery }] }], systemInstruction: { parts: [{ text: systemPrompt }]} };
+                
+		const generateTaskSteps = async (taskText) => {
+    if (!taskText || taskText.trim().length === 0) {
+        setAiSteps(["Please enter a task to generate steps."]);
+        return;
+    }
 
-                    try {
-                        let response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-                        if (!response.ok) throw new Error(`API call failed: ${response.statusText}`);
-                        const result = await response.json();
-                        const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (generatedText) {
-                            const steps = generatedText.split('\n').filter(line => line.trim().length > 0);
-                            setAiSteps(steps);
-                        } else {
-                            setAiSteps(["Sorry, I couldn't generate steps for that task. Please try a different one."]);
-                        }
-                    } catch (error) {
-                        console.error("Error calling Gemini API:", error);
-                        setAiSteps(["An error occurred. Please check your network connection and try again."]);
-                    } finally {
-                        setAiLoading(false);
-                    }
-                };
+    setAiLoading(true);
+    setShowAIModal(true);
+    setAiSteps([]);
+
+    const localBridge = `${API_BASE}/api/generate`;
+
+    const payload = {
+        contents: [{ parts: [{ text: `Break this task into 5 small, actionable steps: ${taskText}` }] }],
+        systemInstruction: {
+            parts: [{ text: "You are a productivity expert. Provide a numbered list of small steps." }]
+        },
+    };
+
+    try {
+        const response = await fetch(localBridge, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            const errorMessage = errorData?.error || "Failed to generate steps.";
+            throw new Error(errorMessage);
+        }
+        
+        const result = await response.json();
+        const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        
+        if (generatedText) {
+            const steps = generatedText.split('\n')
+                .filter(line => line.trim().length > 0)
+                .map(step => step.replace(/^\d+\.\s*/, '').trim());
+            setAiSteps(steps.length > 0 ? steps : ["No steps were generated. Please try again."]);
+        } else {
+            setAiSteps(["No response received from AI service. Please try again."]);
+        }
+    } catch (error) {
+        console.error("Error generating steps:", error);
+        const userMessage = error.message.includes("AI service") 
+            ? error.message 
+            : "Could not generate steps. Please check your connection and try again.";
+        setAiSteps([userMessage]);
+    } finally {
+        setAiLoading(false);
+    }
+};		
                 
                 const addAllStepsAsTasks = () => {
                     const newTasks = aiSteps.map(step => ({ id: Date.now() + Math.random(), text: step.replace(/^\d+\.\s*/, ''), completed: false }));
@@ -642,7 +689,7 @@
                         <header className="text-center mb-10">
                             <h1 className="text-5xl md:text-6xl font-extrabold text-blue-600 mb-2 tracking-tighter">Flow</h1>
                             <p className="text-gray-500 font-medium text-lg">Your work, your well-being, in sync.</p>
-							<p className="text-red-500 font-medium text-lg">Note: API key deleted on 2025-10-18. AI Feature disabled.</p>
+                            <p className="text-red-500 font-medium text-sm mt-2 italic"><marquee>Notice: The API key is disabled; Gemini models will be unavailable until it is reactivated.</marquee></p>
                             <p className="text-sm text-gray-400 mt-4 font-light">{formatDateTime(currentDateTime)}</p>
                             <div className="flex justify-center mt-4 space-x-4">
                                 <button onClick={openMetrics} className="py-2 px-6 rounded-full text-blue-600 border border-blue-600 font-bold hover:bg-blue-50 transition-colors">
@@ -1044,13 +1091,12 @@
 <footer class="w-full text-center mt-8 py-4 bg-gray-100 text-gray-600 text-sm rounded-t-2xl border-t border-gray-200">
     <div class="container mx-auto px-4">
         <p class="text-xs sm:text-sm">
-            &copy; 2025 Arman Mahmud | 
-            <a href="mailto:armanmahmud.du18@gmail.com" class="hover:text-gray-800 transition duration-300">armanmahmud.du18@gmail.com</a>
+            v2026.2 • Developed by Arman Mahmud • 
+            <a href="https://sites.google.com/view/armanmahmud1" target="_blank" rel="noopener noreferrer" class="hover:text-gray-800 transition duration-300 font-medium">armanmahmud1</a>
         </p>
     </div>
 </footer>
 </html>
-
 
 
 
