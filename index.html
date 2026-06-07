@@ -495,12 +495,16 @@
 
 
                 const getAISuggestions = async () => {
+                    if (tasks.length === 0) {
+                        setSuggestions(["Add some tasks to get personalized suggestions!"]);
+                        return;
+                    }
+
                     setIsSuggestionsLoading(true);
                     setShowSuggestionsModal(true);
                     setSuggestions([]);
                     
-                    const apiKey = "";
-				    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                    const localBridge = "/api/generate";
 
                     let systemPrompt = "You are a personalized productivity and wellness coach. Provide a short, simple, actionable list of suggestions.";
                     let userQuery = "";
@@ -533,20 +537,35 @@
                     };
                     
                     try {
-                        const response = await fetch(apiUrl, {
+                        const response = await fetch(localBridge, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify(payload)
                         });
+
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            const errorMessage = errorData?.error || "Failed to get suggestions.";
+                            throw new Error(errorMessage);
+                        }
+
                         const result = await response.json();
                         const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        
                         if (generatedText) {
-                            const steps = generatedText.split('\n').filter(line => line.trim().length > 0);
-                            setSuggestions(steps);
+                            const steps = generatedText.split('\n')
+                                .filter(line => line.trim().length > 0)
+                                .map(step => step.replace(/^\d+\.\s*/, '').trim());
+                            setSuggestions(steps.length > 0 ? steps : ["No suggestions were generated. Please try again."]);
+                        } else {
+                            setSuggestions(["No response received from AI service. Please try again."]);
                         }
                     } catch (error) {
                         console.error("Error generating suggestions:", error);
-                        setSuggestions(["An error occurred. Please try again."]);
+                        const userMessage = error.message.includes("AI service")
+                            ? error.message
+                            : "Could not generate suggestions. Please check your connection and try again.";
+                        setSuggestions([userMessage]);
                     } finally {
                         setIsSuggestionsLoading(false);
                     }
@@ -554,11 +573,15 @@
 
                 
 		const generateTaskSteps = async (taskText) => {
+    if (!taskText || taskText.trim().length === 0) {
+        setAiSteps(["Please enter a task to generate steps."]);
+        return;
+    }
+
     setAiLoading(true);
     setShowAIModal(true);
     setAiSteps([]);
 
-    // Call your secure bridge instead of calling Google directly
     const localBridge = "/api/generate";
 
     const payload = {
@@ -575,16 +598,29 @@
             body: JSON.stringify(payload)
         });
         
+        if (!response.ok) {
+            const errorData = await response.json();
+            const errorMessage = errorData?.error || "Failed to generate steps.";
+            throw new Error(errorMessage);
+        }
+        
         const result = await response.json();
         const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
         
         if (generatedText) {
-            const steps = generatedText.split('\n').filter(line => line.trim().length > 0);
-            setAiSteps(steps);
+            const steps = generatedText.split('\n')
+                .filter(line => line.trim().length > 0)
+                .map(step => step.replace(/^\d+\.\s*/, '').trim());
+            setAiSteps(steps.length > 0 ? steps : ["No steps were generated. Please try again."]);
+        } else {
+            setAiSteps(["No response received from AI service. Please try again."]);
         }
     } catch (error) {
-        console.error("Error:", error);
-        setAiSteps(["Could not generate steps. Check Vercel API_KEY."]);
+        console.error("Error generating steps:", error);
+        const userMessage = error.message.includes("AI service") 
+            ? error.message 
+            : "Could not generate steps. Please check your connection and try again.";
+        setAiSteps([userMessage]);
     } finally {
         setAiLoading(false);
     }
@@ -649,7 +685,7 @@
                         <header className="text-center mb-10">
                             <h1 className="text-5xl md:text-6xl font-extrabold text-blue-600 mb-2 tracking-tighter">Flow</h1>
                             <p className="text-gray-500 font-medium text-lg">Your work, your well-being, in sync.</p>
-							<p className="text-red-500 font-medium text-lg">Note: API key deleted on 2025-10-18. AI Feature disabled.</p>
+
                             <p className="text-sm text-gray-400 mt-4 font-light">{formatDateTime(currentDateTime)}</p>
                             <div className="flex justify-center mt-4 space-x-4">
                                 <button onClick={openMetrics} className="py-2 px-6 rounded-full text-blue-600 border border-blue-600 font-bold hover:bg-blue-50 transition-colors">
@@ -1051,7 +1087,7 @@
 <footer class="w-full text-center mt-8 py-4 bg-gray-100 text-gray-600 text-sm rounded-t-2xl border-t border-gray-200">
     <div class="container mx-auto px-4">
         <p class="text-xs sm:text-sm">
-            &copy; 2025 Arman Mahmud | 
+            &copy; 2026 Arman Mahmud | 
             <a href="mailto:armanmahmud.du18@gmail.com" class="hover:text-gray-800 transition duration-300">armanmahmud.du18@gmail.com</a>
         </p>
     </div>
