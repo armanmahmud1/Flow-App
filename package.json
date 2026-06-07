@@ -4,15 +4,22 @@
   "description": "A work-life balance application with AI features",
   "main": "index.html",
   "scripts": {
-    "dev": "npx serve -s . -p 3000",
-    "start": "npx serve -s . -p 3000",
+    "dev": "python -m http.server 3000",
+    "dev:api": "node server.js",
+    "dev:full": "concurrently \"npm run dev\" \"npm run dev:api\"",
+    "start": "python -m http.server 3000",
+    "serve": "npx serve -s . -p 3000",
     "build": "echo 'Static HTML - no build required'",
     "vercel": "vercel"
   },
   "devDependencies": {
-    "serve": "^14.2.0"
+    "serve": "^14.2.0",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "concurrently": "^8.2.0"
   },
   "keywords": ["productivity", "ai", "react", "vercel"],
-  "author": "",
+  "author": "Arman Mahmud",
   "license": "MIT"
 }

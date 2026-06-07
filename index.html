@@ -31,6 +31,10 @@
     <script type="text/babel">
         // Wait for the window to load before running the React code to ensure ReactDOM is available
         window.onload = function() {
+            // API configuration - works locally and on Vercel
+            const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+                ? 'http://localhost:3001'
+                : '';
             const { useState, useEffect, useRef } = React;
 
             // Mock data for AI nudges and breaks
@@ -504,7 +508,7 @@
                     setShowSuggestionsModal(true);
                     setSuggestions([]);
                     
-                    const localBridge = "/api/generate";
+                    const localBridge = `${API_BASE}/api/generate`;
 
                     let systemPrompt = "You are a personalized productivity and wellness coach. Provide a short, simple, actionable list of suggestions.";
                     let userQuery = "";
@@ -582,7 +586,7 @@
     setShowAIModal(true);
     setAiSteps([]);
 
-    const localBridge = "/api/generate";
+    const localBridge = `${API_BASE}/api/generate`;
 
     const payload = {
         contents: [{ parts: [{ text: `Break this task into 5 small, actionable steps: ${taskText}` }] }],
@@ -685,7 +689,7 @@
                         <header className="text-center mb-10">
                             <h1 className="text-5xl md:text-6xl font-extrabold text-blue-600 mb-2 tracking-tighter">Flow</h1>
                             <p className="text-gray-500 font-medium text-lg">Your work, your well-being, in sync.</p>
-
+                            <p className="text-red-500 font-medium text-sm mt-2 italic"><marquee>Notice: The API key is disabled; Gemini models will be unavailable until it is reactivated.</marquee></p>
                             <p className="text-sm text-gray-400 mt-4 font-light">{formatDateTime(currentDateTime)}</p>
                             <div className="flex justify-center mt-4 space-x-4">
                                 <button onClick={openMetrics} className="py-2 px-6 rounded-full text-blue-600 border border-blue-600 font-bold hover:bg-blue-50 transition-colors">
@@ -1087,8 +1091,8 @@
 <footer class="w-full text-center mt-8 py-4 bg-gray-100 text-gray-600 text-sm rounded-t-2xl border-t border-gray-200">
     <div class="container mx-auto px-4">
         <p class="text-xs sm:text-sm">
-            &copy; 2026 Arman Mahmud | 
-            <a href="mailto:armanmahmud.du18@gmail.com" class="hover:text-gray-800 transition duration-300">armanmahmud.du18@gmail.com</a>
+            v2026.2 • Developed by Arman Mahmud • 
+            <a href="https://sites.google.com/view/armanmahmud1" target="_blank" rel="noopener noreferrer" class="hover:text-gray-800 transition duration-300 font-medium">armanmahmud1</a>
         </p>
     </div>
 </footer>
