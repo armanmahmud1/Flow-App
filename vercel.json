@@ -1,3 +1,14 @@
 {
-  "version": 2
+  "version": 2,
+  "builds": [
+    {
+      "src": "api/**/*.mjs",
+      "use": "@vercel/node"
+    }
+  ],
+  "functions": {
+    "api/generate.mjs": {
+      "maxDuration": 30
+    }
+  }
 }
