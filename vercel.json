@@ -1,10 +1,6 @@
 {
   "version": 2,
-  "outputDirectory": ".",
   "functions": {
-    "api/**/*.mjs": {
-      "runtime": "@vercel/node"
-    },
     "api/generate.mjs": {
       "maxDuration": 30
     }
