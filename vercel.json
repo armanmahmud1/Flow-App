@@ -11,13 +11,5 @@
       "src": "/api/(.*)",
       "dest": "/api/$1"
     }
-  ],
-  "env": {
-    "API_KEY": "@vercel/environment-API_KEY",
-    "API_MODEL_VERSION": "@vercel/environment-API_MODEL_VERSION",
-    "API_TIMEOUT": "@vercel/environment-API_TIMEOUT",
-    "MAX_PAYLOAD_SIZE": "@vercel environment-MAX_PAYLOAD_SIZE",
-    "ALLOWED_ORIGIN": "@vercel environment-ALLOWED_ORIGIN",
-    "LOG_REQUESTS": "@vercel environment-LOG_REQUESTS"
-  }
+  ]
 }
