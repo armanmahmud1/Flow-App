@@ -5,6 +5,7 @@
 - **Static SPA** — React 18 + Tailwind loaded via CDN (`index.html`). No bundler, no build step.
 - **No test/lint/typecheck infrastructure** — skip any verification commands.
 - **No monorepo** — flat single-package layout.
+- **Babel Standalone CDN must be pinned to `@7`** — unpkg now resolves the unversioned URL to v8, whose default JSX runtime (`"automatic"`) breaks in a browser `<script>` tag. The app relies on the classic `"runtime: classic"` (`React.createElement`) behavior. See `index.html:16`.
 
 ## Commands
 
