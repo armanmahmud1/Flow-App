@@ -12,8 +12,8 @@
     <!-- React and ReactDOM CDN -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel Standalone for JSX compilation in the browser -->
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Babel Standalone for JSX compilation in the browser (pinned to v7 — v8 breaks classic JSX runtime) -->
+    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
     <style>
         /* Essential for React to render correctly and handle full-screen layout */
         #root {
@@ -899,42 +899,42 @@
                         </div>
                         
                         {/* Chatbot Section */}
-                        <section class="p-6 md:p-8 bg-white rounded-[2rem] border-2 border-orange-200 shadow-lg flex flex-col h-[400px] mb-10">
-                            <h2 class="text-3xl font-bold text-orange-700 mb-4">Ask Gemini</h2>
-                            <form onSubmit={sendChatMessage} class="flex items-center space-x-2 md:space-x-4 mb-4">
+                        <section className="p-6 md:p-8 bg-white rounded-[2rem] border-2 border-orange-200 shadow-lg flex flex-col h-[400px] mb-10">
+                            <h2 className="text-3xl font-bold text-orange-700 mb-4">Ask Gemini</h2>
+                            <form onSubmit={sendChatMessage} className="flex items-center space-x-2 md:space-x-4 mb-4">
                                 <input
                                     id="queryInput"
                                     type="text"
                                     value={chatInput}
                                     onChange={(e) => setChatInput(e.target.value)}
                                     placeholder="e.g., Explain the Pomodoro Technique"
-                                    class="flex-grow p-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-shadow"
+                                    className="flex-grow p-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-shadow"
                                     disabled={isChatLoading}
                                 />
                                 <button
                                     id="askButton"
                                     type="submit"
-                                    class="p-3 bg-orange-600 text-white rounded-full font-bold hover:bg-orange-700 transition-colors shadow-md disabled:bg-gray-400"
+                                    className="p-3 bg-orange-600 text-white rounded-full font-bold hover:bg-orange-700 transition-colors shadow-md disabled:bg-gray-400"
                                     disabled={isChatLoading}
                                     aria-label="Send message"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                                     </svg>
                                 </button>
                             </form>
-                            <div class="h-[250px] overflow-y-auto space-y-4 p-2 rounded-2xl bg-gray-50 border border-gray-200">
+                            <div className="h-[250px] overflow-y-auto space-y-4 p-2 rounded-2xl bg-gray-50 border border-gray-200">
                                 {chatHistory.length === 0 && !isChatLoading && (
-                                    <p class="text-center text-gray-400 italic mt-8">
+                                    <p className="text-center text-gray-400 italic mt-8">
                                         Your response will appear here.
                                     </p>
                                 )}
                                 {chatHistory.map((message, index) => (
                                     <div 
                                         key={index}
-                                        class={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                        className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                                     >
-                                        <div class={`p-3 rounded-2xl max-w-[70%] text-sm shadow-sm ${
+                                        <div className={`p-3 rounded-2xl max-w-[70%] text-sm shadow-sm ${
                                             message.role === 'user' 
                                                 ? 'bg-orange-600 text-white rounded-br-none' 
                                                 : 'bg-orange-100 text-orange-800 rounded-bl-none'
@@ -944,9 +944,9 @@
                                     </div>
                                 ))}
                                 {isChatLoading && (
-                                    <div class="flex justify-start">
-                                        <div class="p-3 bg-gray-200 rounded-2xl rounded-bl-none">
-                                            <div class="w-6 h-6 border-2 border-orange-500 border-dashed rounded-full animate-spin"></div>
+                                    <div className="flex justify-start">
+                                        <div className="p-3 bg-gray-200 rounded-2xl rounded-bl-none">
+                                            <div className="w-6 h-6 border-2 border-orange-500 border-dashed rounded-full animate-spin"></div>
                                         </div>
                                     </div>
                                 )}
@@ -1087,15 +1087,15 @@
             root.render(<App />);
         };
     </script>
+    <footer class="w-full text-center mt-8 py-4 bg-gray-100 text-gray-600 text-sm rounded-t-2xl border-t border-gray-200">
+        <div class="container mx-auto px-4">
+            <p class="text-xs sm:text-sm">
+                v2026.2 • Developed by Arman Mahmud • 
+                <a href="https://sites.google.com/view/armanmahmud1" target="_blank" rel="noopener noreferrer" class="hover:text-gray-800 transition duration-300 font-medium">armanmahmud1</a>
+            </p>
+        </div>
+    </footer>
 </body>
-<footer class="w-full text-center mt-8 py-4 bg-gray-100 text-gray-600 text-sm rounded-t-2xl border-t border-gray-200">
-    <div class="container mx-auto px-4">
-        <p class="text-xs sm:text-sm">
-            v2026.2 • Developed by Arman Mahmud • 
-            <a href="https://sites.google.com/view/armanmahmud1" target="_blank" rel="noopener noreferrer" class="hover:text-gray-800 transition duration-300 font-medium">armanmahmud1</a>
-        </p>
-    </div>
-</footer>
 </html>
 
 

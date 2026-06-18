@@ -4,10 +4,11 @@
   "description": "A work-life balance application with AI features",
   "main": "index.html",
   "scripts": {
-    "dev": "python -m http.server 3000",
+    "dev": "npx serve -s . -p 3000",
+    "dev:py": "python -m http.server 3000",
     "dev:api": "node server.js",
     "dev:full": "concurrently \"npm run dev\" \"npm run dev:api\"",
-    "start": "python -m http.server 3000",
+    "start": "npx serve -s . -p 3000",
     "serve": "npx serve -s . -p 3000",
     "build": "echo 'Static HTML - no build required'",
     "vercel": "vercel"
